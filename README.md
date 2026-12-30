@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <em>I made this specifically as AI-accelerated development practice, as part of a college course.</em>
+</p>
+
+<p align="center">
   <a href="https://github.com/Peeksxx/MP3Lite/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Peeksxx/MP3Lite?label=download&color=ffb43c"></a>
   <a href="https://github.com/Peeksxx/MP3Lite/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Peeksxx/MP3Lite/actions/workflows/tests.yml/badge.svg"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/windows-10%20%7C%2011-2c2e34">
