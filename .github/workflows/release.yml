@@ -1,0 +1,138 @@
+name: Release
+
+# Push a tag such as v3.3.0 to release that version, or start this by hand.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Install dependencies
+        run: pip install -r packaging/requirements-build.txt
+
+      - name: Work out the version
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python -c "import mp3player; print(mp3player.__version__)")
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$v" ]; then
+            echo "::error::tag is $GITHUB_REF_NAME but mp3player.__version__ is $v"
+            exit 1
+          fi
+          if gh release view "v$v" > /dev/null 2>&1; then
+            echo "::error::v$v is already released. Raise mp3player.__version__ first."
+            exit 1
+          fi
+          if [ ! -f "docs/release-notes/v$v.md" ]; then
+            echo "::error::docs/release-notes/v$v.md is missing"
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "MP3LITE_DATA=$RUNNER_TEMP\\mp3lite-data" >> "$GITHUB_ENV"
+
+      - name: Test the engine from source
+        run: python run.py --self-test tests\data\tone.mp3
+
+      - name: Build
+        run: pyinstaller --noconfirm --clean packaging/MP3Lite.spec
+
+      - name: Test the portable build and the folder build
+        shell: pwsh
+        run: |
+          foreach ($exe in "dist\MP3Lite-portable.exe", "dist\MP3Lite\MP3Lite.exe") {
+            $p = Start-Process -FilePath $exe -ArgumentList "--self-test", "tests\data\tone.mp3" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "$exe --self-test failed with $($p.ExitCode)" }
+            Write-Host "$exe passed"
+          }
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          choco install innosetup --version=6.7.1 --allow-downgrade --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" packaging\MP3Lite.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+      - name: Install, test and uninstall
+        shell: pwsh
+        run: |
+          $setup = "dist\MP3Lite-$env:VERSION-win64-setup.exe"
+          $dir = "$env:RUNNER_TEMP\MP3Lite install"
+          $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/DIR=`"$dir`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup failed with $($p.ExitCode)" }
+          $p = Start-Process -FilePath "$dir\MP3Lite.exe" -ArgumentList "--self-test", "tests\data\tone.mp3" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installed MP3Lite.exe --self-test failed with $($p.ExitCode)" }
+          $p = Start-Process -FilePath "$dir\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstall failed with $($p.ExitCode)" }
+          Get-ChildItem dist -File | Format-Table Name, Length
+
+      - name: Show the crash log
+        if: failure()
+        shell: pwsh
+        run: Get-Content "$env:MP3LITE_DATA\mp3lite.log" -ErrorAction SilentlyContinue
+
+      - name: Collect release files
+        shell: bash
+        run: |
+          mkdir release
+          cp "dist/MP3Lite-${VERSION}-win64-setup.exe" release/
+          cp dist/MP3Lite-portable.exe "release/MP3Lite-${VERSION}-win64-portable.exe"
+          cp docs/images/screenshot.png "release/MP3Lite-${VERSION}-screenshot.png"
+          cp LICENSE release/LICENSE.txt
+          cp THIRD_PARTY_NOTICES.md docs/licenses/Python.txt release/
+          mv release/Python.txt release/PYTHON_LICENSE.txt
+          cd release && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  # The only job that may write to the repository, and it runs nothing that was downloaded.
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.windows.outputs.version }}
+        run: |
+          gh release create "v$VERSION" release/* --target "$GITHUB_SHA" \
+            --title "MP3Lite $VERSION" --notes-file "docs/release-notes/v$VERSION.md"

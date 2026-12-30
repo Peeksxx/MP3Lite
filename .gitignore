@@ -1,0 +1,15 @@
+/data/
+/old/*/data/
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+build/
+dist/
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

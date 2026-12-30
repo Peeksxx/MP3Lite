@@ -1,0 +1,66 @@
+MP3Lite License
+
+Copyright (c) 2026 Peeksxx. All rights reserved.
+
+The source code of MP3Lite is published so that anyone can read it, build
+it, use it and help improve it. It is not licensed for derivative works. The
+terms below apply to the source code, the compiled programs and every other
+file in this repository (together, "the Software").
+
+1. Use
+
+   You may download, install and run the Software, in source or compiled
+   form, for any lawful purpose, free of charge.
+
+2. Unmodified copies
+
+   You may make and share exact, unmodified copies of the Software,
+   including the official release downloads, provided this license is
+   included with them and no fee is charged for them.
+
+3. Contributions
+
+   You may change the Software only to prepare a contribution to the
+   official repository at https://github.com/Peeksxx/MP3Lite, submitted as a
+   pull request or a patch.
+
+   A fork created on GitHub to open such a pull request is permitted.
+   Please delete it once the pull request has been merged or closed.
+
+   By submitting a contribution you confirm that you have the right to do
+   so, and you grant the copyright holder a perpetual, worldwide,
+   royalty-free, irrevocable license to use, modify, sublicense and
+   distribute it as part of the Software under any terms.
+
+4. Restrictions
+
+   Except as allowed in sections 2 and 3, you may not:
+
+   a. modify, adapt, translate or create derivative works of the Software
+      or any part of it;
+   b. distribute modified versions of the Software or any part of it;
+   c. create, publish or maintain mirrors or other copies of the repository,
+      apart from forks made with GitHub's own fork function, which GitHub's
+      Terms of Service allow for every public repository;
+   d. remove or alter this license or any copyright notice.
+
+5. Third-party components
+
+   The compiled programs include third-party software that remains under
+   its own license, listed in THIRD_PARTY_NOTICES.md. Nothing in this license
+   limits the rights those licenses give you in those components.
+
+6. Termination
+
+   Your rights under this license end automatically if you break any of its
+   terms.
+
+7. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+   IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.

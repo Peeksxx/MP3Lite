@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+
+class BackendError(RuntimeError):
+    pass
+
+
+class Backend:
+    name = "none"
+    supports_speed = False
+    exact = False
+    extensions: frozenset[str] | None = None
+
+    def load(self, path: str) -> None: ...
+    def play(self) -> None: ...
+    def pause(self) -> None: ...
+    def seek(self, seconds: float) -> None: ...
+    def stop(self) -> None: ...
+    def set_volume(self, level: float) -> None: ...
+    def set_speed(self, rate: float) -> bool: return False
+    def close(self) -> None: ...
+
+    @property
+    def position(self) -> float: ...
+    @property
+    def duration(self) -> float: ...
+    @property
+    def playing(self) -> bool: ...
+    @property
+    def ended(self) -> bool: ...
+    @property
+    def failed(self) -> bool:
+        return False
+    @property
+    def level(self) -> float | None:
+        return None
